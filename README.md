@@ -3,4 +3,4 @@ The Operating System For Null OS, used in The Galaxy Universe Project's simulati
 
 # KERNEL
 
-To Boot The Kernel, Run 'qemu-system-i386 -cdrom os.iso -vnc :0' In The Terminal.
+To Boot The Kernel, Run 'qemu-system-i386 -cdrom os.iso -nographic' In The Terminal, OR, if you want it more clearly, run 'qemu-system-i386 -cdrom os.iso -nographic'.
