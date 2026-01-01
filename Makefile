@@ -1,34 +1,26 @@
-ASM=nasm
-CC=gcc
-LD=ld
+CC = i686-elf-gcc
+CFLAGS = -ffreestanding -O2 -Wall -Wextra
+LDFLAGS = -T linker.ld -nostdlib
 
-ASMFLAGS=-f elf32
-CFLAGS=-m32 -ffreestanding -O2 -Wall -Wextra -fno-exceptions -fno-pie -no-pie
-LDFLAGS=-m elf_i386 -T linker.ld -nostdlib
+SRC_DIR = src
+SRCS = $(SRC_DIR)/kernel.c \
+       $(SRC_DIR)/screen.c \
+       $(SRC_DIR)/keyboard.c \
+       $(SRC_DIR)/commands.c \
+       $(SRC_DIR)/string.c
 
-BOOT_OBJ=boot/boot.o
-KERNEL_OBJ=kernel/kernel.o
+OBJS = $(SRCS:.c=.o)
 
-all: os.iso
+all: kernel.bin
 
-boot/boot.o: boot/boot.asm
-	$(ASM) $(ASMFLAGS) boot/boot.asm -o boot/boot.o
+kernel.bin: $(OBJS)
+	$(CC) $(LDFLAGS) -o $@ $(OBJS)
 
-kernel/kernel.o: kernel/kernel.c
-	$(CC) $(CFLAGS) -c kernel/kernel.c -o kernel/kernel.o
+$(SRC_DIR)/%.o: $(SRC_DIR)/%.c
+	$(CC) $(CFLAGS) -c $< -o $@
 
-kernel.bin: $(BOOT_OBJ) $(KERNEL_OBJ)
-	$(LD) $(LDFLAGS) -o kernel.bin $(BOOT_OBJ) $(KERNEL_OBJ)
-
-os.iso: kernel.bin
-	cp kernel.bin iso/boot/kernel.bin
-	grub-mkrescue -o os.iso iso
-
-run: os.iso
-	qemu-system-i386 -cdrom os.iso -nographic
+run: kernel.bin
+	qemu-system-i386 -kernel kernel.bin
 
 clean:
-	rm -f boot/*.o kernel/*.o kernel.bin os.iso
-	rm -rf iso/boot/kernel.bin
-
-.PHONY: all run clean
+	rm -f $(SRC_DIR)/*.o kernel.bin
